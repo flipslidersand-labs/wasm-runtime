@@ -37,20 +37,7 @@ jobs:
       - name: check (MSRV)
         run: cp Cargo.msrv.lock Cargo.lock && cargo check --locked
 
-  audit:
-    runs-on: ${{ vars.GATE_RUNNER }}
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: Install Rust stable
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Install cargo-audit
-        run: cargo install cargo-audit --version 0.22.2 --locked
-
-      - name: audit
-        run: cargo audit
+  # cargo audit は audit.yml へ移動(新規 RUSTSEC で無関係な PR を止めない・週次 schedule で検知)
 
   reviewdog:
     permissions:
