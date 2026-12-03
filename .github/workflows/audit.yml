@@ -1,0 +1,71 @@
+name: audit
+
+# 依存の脆弱性スキャン(cargo audit)。
+# 新規の RUSTSEC は外部要因で、無関係な PR を止めない:
+#   - PR: 依存の入力ファイル(Cargo.toml / Cargo.lock / audit.toml / 本ファイル)が変わった時だけ失敗扱い。
+#         それ以外の PR は警告に落とす(job は緑)
+#   - main への push / 週次 schedule / 手動: 常に失敗扱い(ここで新規脆弱性を検知する)
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # 毎週月曜 03:00 UTC。失敗した schedule run が検知の通知になる
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ${{ vars.GATE_RUNNER }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      # PR の merge commit と base(HEAD^1)の差分で入力ファイルの変更を見る。
+      # 差分が取れない時は enforce=true(fail-closed)
+      - name: Decide enforcement
+        id: gate
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          enforce=true
+          if [ "$EVENT" = "pull_request" ]; then
+            if changed=$(git diff --name-only HEAD^1 HEAD); then
+              if printf '%s\n' "$changed" | grep -qE '(^|/)(Cargo\.toml|Cargo\.lock|audit\.toml)$|^\.github/workflows/audit\.yml$'; then
+                enforce=true
+              else
+                enforce=false
+              fi
+            else
+              echo "::warning title=audit::git diff に失敗したため enforce にします"
+            fi
+          fi
+          echo "enforce=$enforce" >> "$GITHUB_OUTPUT"
+          echo "event=$EVENT enforce=$enforce"
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-audit
+        run: cargo install cargo-audit --version 0.22.2 --locked
+
+      - name: audit
+        id: scan
+        continue-on-error: ${{ steps.gate.outputs.enforce != 'true' }}
+        run: cargo audit
+
+      - name: Warn (not enforced)
+        if: steps.scan.outcome == 'failure' && steps.gate.outputs.enforce != 'true'
+        run: |
+          echo "::warning title=audit::cargo audit が失敗しましたが、この PR は依存の入力ファイルを変更していないため警告にします。main / 週次 schedule で検知します"
+          {
+            echo "### audit: 脆弱性あり (入力ファイル未変更の PR・job は緑)"
+            echo "この PR の変更で起きた問題ではありません。main と週次 schedule の run を確認してください。"
+          } >> "$GITHUB_STEP_SUMMARY"
