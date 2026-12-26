@@ -6,6 +6,16 @@ WebAssembly binary parser written in Rust — decodes every known section of the
 
 Rust 製 WebAssembly バイナリパーサー。WebAssembly MVP バイナリフォーマットの全既知セクションを型付き構造体にデコードします。
 
+## Status / 現状
+
+- Updated: 2026-12-26
+- Stage: Parsing of all known WebAssembly sections (0-12), validation and the wasm-dump CLI are implemented. Not published on crates.io. The last code change was on 2026-11-08; only docs and CI changed since.
+- Next: Fix #227 (validation misses invalid references in init expressions). Before publishing, do #236 (rename the crate, since the name is taken).
+
+- 更新日: 2026-12-26
+- 段階: WebAssembly の全既知セクション(0〜12)の解析、検証、wasm-dump コマンドは実装済み。crates.io へは未公開。中身の変更は 2026-11-08 が最後で、その後は文書と CI だけ。
+- 次にやること: #227(初期化式の不正な参照を検証が見逃す)を直す。公開するなら、先に #236(名前が使われているので crate 名を変える)。
+
 ## Features / 機能
 
 - Validates the 8-byte wasm module header (magic + version) / 8 バイトの wasm モジュールヘッダー検証
