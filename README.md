@@ -6,6 +6,17 @@ WebAssembly binary parser written in Rust — decodes every known section of the
 
 Rust 製 WebAssembly バイナリパーサー。WebAssembly MVP バイナリフォーマットの全既知セクションを型付き構造体にデコードします。
 
+## Status / 現状
+
+- Updated / 更新日: 2026-12-27
+- Stage / 段階: Unreleased (version 0.1.0, no git tags); last commit on 2026-12-03 / 未リリース(版は 0.1.0、git のタグなし)。最後のコミットは 2026-12-03
+- Next / 次にやること: Run the spec conformance test in CI, and tighten `global.get` validation (#227) / 仕様適合テストを CI で動かし、`global.get` の検査を足す(#227)
+
+## Analysis / 分析
+
+- [Analysis](docs/analysis.md) (Japanese): guidelines for changes, assessment, and improvements / 改修の指針・観点別の評価・改善点
+- [Metrics](docs/metrics.csv): weekly commits, pull requests, and issues / 週ごとのコミット・PR・Issue など
+
 ## Features / 機能
 
 - Validates the 8-byte wasm module header (magic + version) / 8 バイトの wasm モジュールヘッダー検証
